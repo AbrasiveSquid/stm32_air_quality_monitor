@@ -1,8 +1,6 @@
 #include "epd.h"
 #include <stdint.h>
 
-
-
 // frame buffer used to draw to epaper display
 #define EPD_BYTES_PER_ROW ((EPD_WIDTH + 7U) / 8U)
 #define EPD_BUFFER_SIZE (EPD_BYTES_PER_ROW * EPD_HEIGHT)
@@ -407,6 +405,32 @@ HAL_StatusTypeDef epd_draw_pixel(uint8_t x_coord, uint8_t y_coord, uint8_t colou
     }
     return HAL_OK;
 }
+
+HAL_StatusTypeDef epd_draw_char(uint8_t x_coord, uint8_t y_coord, const sFONT * font, 
+    const uint16_t char_offset)
+{
+    // calculate how many bytes char uses, use ceiling division (Width+7)/8*Height
+    int bytes_per_char = ((font->Width+7)/8)*font->Height;
+
+
+    if (char_offset % bytes_per_char != 0)
+    {
+        return HAL_ERROR;
+    }
+
+    int col = 0;
+    int row = 0;
+    const int TOTAL_PIXELS = font->Height * font->Width;
+    int byte_index = 0; 
+
+    // need to bit mask it
+    while (col * row < TOTAL_PIXELS)
+    {
+        epd_draw_pixel(x_coord+col, y_coord+row, font->table[char_offset+row*col])
+    }
+
+}
+
 
 bool verify_coordinates_within_bounds(const uint8_t width, const uint8_t height)
 {

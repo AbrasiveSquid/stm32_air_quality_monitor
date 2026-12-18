@@ -112,29 +112,31 @@ int main(void)
   }
   epd_clear_screen();
 
+  int x= 40;
+  int y = 100;
   // draw top
   for (uint8_t i = 0; i < 20; ++i)
   {
-    epd_draw_pixel(i+10, 5, 0);
+    epd_draw_pixel(x+i+10, y+5, 0);
   }
 
   // draw bottom
   for (uint8_t i = 0; i < 20; ++i)
   {
-    epd_draw_pixel(i+10, 24, 0);
+    epd_draw_pixel(x+i+10, y+24, 0);
   }
 
   // draw right
   for (uint8_t i = 0; i < 20; ++i)
   {
-    epd_draw_pixel(29, i+5, 0);
+    epd_draw_pixel(x+29, y+i+5, 0);
   }
 
 
   // draw left
   for (uint8_t i = 0; i < 20; ++i)
   {
-    epd_draw_pixel(10, i+5, 0);
+    epd_draw_pixel(x+10, y+i+5, 0);
   }
 
 

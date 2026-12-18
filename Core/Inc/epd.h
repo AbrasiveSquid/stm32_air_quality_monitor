@@ -3,6 +3,7 @@
 #ifndef EPD_H
 #define EPD_H
 #include "main.h"
+#include "fonts.h"
 #include "stm32f4xx_hal.h"
 #include "stm32f4xx_hal_def.h"
 #include "stm32f4xx_hal_spi.h"
@@ -193,7 +194,7 @@ HAL_StatusTypeDef epd_display_refresh(SPI_HandleTypeDef *spi);
 HAL_StatusTypeDef epd_update_display(SPI_HandleTypeDef *spi);
 
 /* 
-    Draws a one pixel to the epaper display
+    Draws one pixel to the epaper display
 
     Parameters:
         x_coord: uint8_t
@@ -212,6 +213,34 @@ HAL_StatusTypeDef epd_update_display(SPI_HandleTypeDef *spi);
         HAL_ERROR for all other errors
 */
 HAL_StatusTypeDef epd_draw_pixel(uint8_t x_coord, uint8_t y_coord, uint8_t colour);
+
+/*
+    Draws a character from fonts.h to the epaper display, uses Font_16_Table. Character starts at 
+    coordiante x_coord and y_coord
+    
+    Parameters:
+        x_coord: uint8_t
+            the x coordinate the character starts at (column)
+        y_coord: uint8_t
+            the y coordinate the character starts at (row)
+            
+        font: const sFONT *
+            pointer to a sFONT struct ptr that is a font.
+            contains attributes .Height, which is the number of pixels vertically
+                                .Width, the number of pixels horizontally
+                                .Table[], contains characters in array of Width col and Height rows
+        
+        char_offset: uint16_t
+            entered into sFont.table[] to find the start of the offset for the character
+
+    Returns:
+        HAL_OK if command sent successfully
+        HAL_TIMEOUT if display timedout
+        HAL_BUSY if display is busy
+        HAL_ERROR for all other errors
+*/
+HAL_StatusTypeDef epd_draw_char(uint8_t x_coord, uint8_t y_coord, const sFONT * font, 
+    uint16_t char_offset);
 
 /*
     Verifies if a width and a height are within the bounds of the epaper display

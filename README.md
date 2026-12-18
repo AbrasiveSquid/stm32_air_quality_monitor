@@ -87,4 +87,4 @@ See [the development log](docs/development-log.md) for ongoing hardware bring-up
 ## Reference
 
 - [Sensirion SPS30 product documentation](https://sensirion.com/sps30)
-;
+
