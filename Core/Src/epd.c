@@ -1,6 +1,7 @@
 #include "epd.h"
 #include "stm32f4xx_hal_def.h"
 #include <stdint.h>
+#include <string.h>
 
 // frame buffer used to draw to epaper display
 #define EPD_BYTES_PER_ROW ((EPD_WIDTH + 7U) / 8U)
@@ -410,12 +411,26 @@ HAL_StatusTypeDef epd_draw_pixel(uint8_t x_coord, uint8_t y_coord, uint8_t colou
 HAL_StatusTypeDef epd_draw_char(const uint8_t x_coord, const uint8_t y_coord, const sFONT * font, 
     char character)
 {
+     // check enough room to render char
+    if (font->Width + x_coord > EPD_WIDTH)
+    {
+        return HAL_ERROR;
+    }
+    if (font->Height + y_coord > EPD_HEIGHT)
+    {
+        return HAL_ERROR;
+    }
+
     // calculate how many bytes char uses, use ceiling division (Width+7)/8*Height
     const int BYTE_PER_ROW = (font->Width+7)/ 8; // is bytes per row
     const int BYTES_PER_CHAR = BYTE_PER_ROW *font->Height; // is total bytes per the char
 
+   
+
     const int ASCII_OFFSET = 32; // space is first, no non-printable chars
-    if (character < 32)
+    const int ASCII_MAX = 126; // last available font is '~'
+
+    if (character < ASCII_OFFSET || character > ASCII_MAX )
     {
         return HAL_ERROR;
     } 
@@ -426,6 +441,7 @@ HAL_StatusTypeDef epd_draw_char(const uint8_t x_coord, const uint8_t y_coord, co
     uint32_t bit_index = 0;
     uint8_t bit_mask = 0x80; // initial bit mask to get the MSB of one byte 
     int byte_offset = 0;
+    HAL_StatusTypeDef return_code;
 
     // need to increment by bytes_per_row as bit_index will traverse multiple bytes if width > 7
     for (int i = 0; i < BYTES_PER_CHAR; i+=BYTE_PER_ROW)
@@ -439,15 +455,53 @@ HAL_StatusTypeDef epd_draw_char(const uint8_t x_coord, const uint8_t y_coord, co
                 byte_offset = i + (bit_index / 8);
             }
             // get colour by current bit_index position, and i is the byte offset for the char_offset
-            // x_coord is offset by row position
-            // y_coord offset by col position
-            epd_draw_pixel(x_coord + col++, y_coord + row, 
-                !((bit_mask >> (bit_index++ % 8)) & font->table[char_offset+byte_offset]));
+            // x_coord is offset by col position
+            // y_coord offset by row position
+            return_code =  epd_draw_pixel(
+                x_coord + col++, 
+                y_coord + row, 
+                !((bit_mask >> (bit_index++ % 8)) & font->table[char_offset+byte_offset])
+            );
+            if (return_code != HAL_OK)
+            {
+                return return_code;
+            }
         }
         // when at the width, need to reset col position to 1 and increment row
         col = 0;
         row++;
         
+    }
+
+    return HAL_OK;
+}
+
+HAL_StatusTypeDef epd_draw_string(const uint8_t x_coord, const uint8_t y_coord, const sFONT * font, 
+    const char *string)
+{
+    size_t str_length = strlen(string);
+    
+    // bounds check
+    if (x_coord+(str_length*font->Width) > EPD_WIDTH)
+    {
+        return HAL_ERROR;
+    }
+    if (y_coord+ font->Height > EPD_HEIGHT)
+    {
+        return HAL_ERROR;
+    }
+
+    HAL_StatusTypeDef return_code;
+
+    // loop through string and call draw_char for each
+    for (int i = 0; i < str_length; i++)
+    {
+        return_code = epd_draw_char(x_coord+(i*font->Width), y_coord, font, string[i]);
+
+        if (return_code != HAL_OK)
+        {
+            return return_code;
+        }
     }
 
     return HAL_OK;

@@ -9,6 +9,7 @@
 #include "stm32f4xx_hal_spi.h"
 #include <stdint.h>
 #include <stdbool.h>
+#include <string.h>
 
 #define EPD_WIDTH 122
 #define EPD_HEIGHT 250
@@ -215,8 +216,9 @@ HAL_StatusTypeDef epd_update_display(SPI_HandleTypeDef *spi);
 HAL_StatusTypeDef epd_draw_pixel(uint8_t x_coord, uint8_t y_coord, uint8_t colour);
 
 /*
-    Draws a character from fonts.h to the epaper display, uses Font_16_Table. Character starts at 
-    coordiante x_coord and y_coord
+    Draws a character from fonts.h to the epaper display. 
+    Can accept Font8, Font12, Font16, Font20, Font24 fonts.
+    Character starts at coordinate x_coord and y_coord
     
     Parameters:
         x_coord: uint8_t
@@ -225,7 +227,8 @@ HAL_StatusTypeDef epd_draw_pixel(uint8_t x_coord, uint8_t y_coord, uint8_t colou
             the y coordinate the character starts at (row)
             
         font: const sFONT *
-            pointer to a sFONT struct ptr that is a font.
+            pointer to a sFONT struct ptr that is a font. Can accept: Font8, Font12, Font16, Font20,
+            Font24
             contains attributes .Height, which is the number of pixels vertically
                                 .Width, the number of pixels horizontally
                                 .Table[], contains characters in array of Width col and Height rows
@@ -235,12 +238,36 @@ HAL_StatusTypeDef epd_draw_pixel(uint8_t x_coord, uint8_t y_coord, uint8_t colou
 
     Returns:
         HAL_OK if command sent successfully
-        HAL_TIMEOUT if display timedout
-        HAL_BUSY if display is busy
-        HAL_ERROR for all other errors
+        HAL_ERROR for all errors
 */
 HAL_StatusTypeDef epd_draw_char(const uint8_t x_coord, const uint8_t y_coord, const sFONT * font, 
     char character);
+
+/*
+    Draws a string of characters from fonts.h to the epaper display.
+
+    Parameters:
+        x_coord: uint8_t
+            the x coordinate the string starts at (column)
+        y_coord: uint8_t
+            the y coordinate the string starts at (row)
+            
+        font: const sFONT *
+            pointer to a sFONT struct ptr that is a font. Can accept: Font8, Font12, Font16, Font20,
+            Font24
+            contains attributes .Height, which is the number of pixels vertically
+                                .Width, the number of pixels horizontally
+                                .Table[], contains characters in array of Width col and Height rows
+        
+        string: char *
+           Writes a string of ASCII characters to the display, must be null-terminated
+
+    Returns:
+        HAL_OK if command sent successfully
+        HAL_ERROR for all errors
+*/
+HAL_StatusTypeDef epd_draw_string(const uint8_t x_coord, const uint8_t y_coord, const sFONT * font, 
+    const char *string);
 
 /*
     Verifies if a width and a height are within the bounds of the epaper display

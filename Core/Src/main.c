@@ -140,14 +140,23 @@ int main(void)
   //   epd_draw_pixel(x+10, y+i+5, 0);
   // }
 
-
-  int base_col = 50;
   // write 'A'
-  epd_draw_char(50, base_col, &Font8, 'A');
-  epd_draw_char(50, base_col+=25, &Font12, 'A');
-  epd_draw_char(50, base_col+=25, &Font16, 'A');
-  epd_draw_char(50, base_col+=25, &Font20, 'A');
-  epd_draw_char(50, base_col+=25, &Font24, 'A');
+
+  // int base_col = 50;
+  // epd_draw_char(50, base_col, &Font8, 'A');
+  // epd_draw_char(50, base_col+=25, &Font12, 'A');
+  // epd_draw_char(50, base_col+=25, &Font16, 'A');
+  // epd_draw_char(50, base_col+=25, &Font20, 'A');
+  // epd_draw_char(50, base_col+=25, &Font24, 'A');
+
+  // write out hello world
+
+  int base_col = 0;
+  int base_row = 2;
+  char *phrase = "Hello world";
+  return_code = epd_draw_string(base_col, base_row, &Font8, phrase);
+  return_code = epd_draw_string(base_col, base_row+=Font12.Height+4, &Font12, phrase);
+  return_code = epd_draw_string(base_col, base_row+=Font16.Height+4, &Font16, phrase);
 
 
 
