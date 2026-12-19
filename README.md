@@ -2,22 +2,26 @@
 
 An embedded air quality monitor built using an **STM32 NUCLEO-F446RE** development board. The goal is a device that measures airborne particulate matter (PM) and carbon dioxide (CO₂) and displays the readings on an e-ink screen.
 
-**Status:** SPS30 reliably working and validating checksum after receiving measurements. Tested with a candle and observed expected increases. E-paper display driver is functional, but still working on text rendering and displaying PM measurements.
+**Status:** SPS30 reliably working and validating checksum after receiving measurements. Tested with a candle and observed expected increases. The Epaper display driver supports character and string rendering with 5 font sizes. The initial display is complete, next step is adding actual live PM measurements to the display.
+
+## Current Display
+
+<img src="docs/images/initial_display.jpg" width="350" alt="Initial e-paper display layout">
 
 ## Hardware
 
 | Component | Role | Interface | Status |
 | --- | --- | --- | --- |
 | STM32 NUCLEO-F446RE | Microcontroller development board | — | Firmware builds and runs |
-| Sensirion SPS30 | PM1.0, PM2.5, PM4, and PM10 measurements | UART | Working — measurements decoded and checksum validated |
+| Sensirion SPS30 | PM1.0, PM2.5, PM4, and PM10 measurements | UART | Working |
 | Sensirion SCD41 | CO₂ measurements | I²C | Planned |
-| Waveshare 2.13-inch e-Paper HAT V4 (black/white) | Local display | SPI | In Progress |
+| Waveshare 2.13-inch e-Paper HAT V4 (black/white) | Local display | SPI | Working |
 
 ## Software and tools
 
 - **Language:** C
 - **Firmware:** STM32 HAL, configured with STM32CubeMX
-- **Communication:** UART for the SPS30; I²C and SPI for e-paper.
+- **Communication:** UART for the SPS30; I for e-paper; I²C for SDC41 (not yet implemented).
 
 ## Current progress
 
@@ -26,7 +30,7 @@ An embedded air quality monitor built using an **STM32 NUCLEO-F446RE** developme
 - [x] Debug UART transmissions and observe an initial receive response.
 - [x] Implement frame reception, byte unstuffing, and checksum validation.
 - [x] Decode the SPS30 measurements into floating-point values.
-- [ ] Connect the e-ink display and show sensor readings.
+- [x] Connect the e-ink display and show sensor readings.
 - [ ] Format readings for an organized display.
 - [ ] Integrate the SCD41 CO₂ sensor.
 - [ ] Move the wiring to perfboard and mount the system in an enclosure.
@@ -72,7 +76,9 @@ The SPS30 uses Sensirion's SHDLC protocol over UART. The receive logic must iden
 
 ## Operation
 
-**Implemented**: The application starts SPS30 measurements, requests data over UART, validates and decodes the response, and can stop measurements. The driver exposes the measurements to the calling code.
+**Implemented**: The drivers current support periodic SPS30 sampling, measurement averaging, SHDLC frame validation, and floating point measurement decoding.
+
+E-paper display driver uses a framebuffer and supports pixel, character, and string rendering using bitmap fonts (from waveshare). 
 
 **Planned**: Update the e-ink display with current PM and CO₂ measurements, improve recovery from communication failures, and assemble the device in an enclosure.
 

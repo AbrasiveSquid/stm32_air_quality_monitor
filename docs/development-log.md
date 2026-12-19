@@ -53,8 +53,27 @@ A record of the project's design decisions, firmware work, hardware bring-up, de
 - Used draw_pixel function to draw a rectangle to the display
 - Noted display oriented vertically, so the width is the smaller than length (like a portrait)
 
+### December 19, 2026
+
+- Implemented ASCII character rendering using bitmap fonts.
+- Added support for five font sizes.
+- Implemented string writing.
+- Created the initial air quality display layout.
+
+#### Character and string rendering
+
+<img src="images/first_char_render.jpg" width="250">
+<img src="images/first_string.jpg" width="250">
+
+#### Initial display layout
+
+<img src="images/initial_display.jpg" width="300">
+
+The current layout uses hardcoded measurements to test
+alignment and accommodate different numerical lengths.
+
+Next steps include integrating live SPS30 measurements
+and implementing a historical PM2.5 graph.
 
 ### Next steps:
-- Add waveshare's bitmap fonts and graphics library
-- Display text on the epaper display
 - Display actual SPS30 particulate measurements
