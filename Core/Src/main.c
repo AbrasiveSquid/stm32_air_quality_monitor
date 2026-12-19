@@ -27,6 +27,8 @@
 #include "epd.h"
 #include "stm32f4xx_hal.h"
 #include "stm32f4xx_hal_def.h"
+#include <string.h>
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -151,12 +153,80 @@ int main(void)
 
   // write out hello world
 
-  int base_col = 0;
-  int base_row = 2;
-  char *phrase = "Hello world";
-  return_code = epd_draw_string(base_col, base_row, &Font8, phrase);
-  return_code = epd_draw_string(base_col, base_row+=Font12.Height+4, &Font12, phrase);
-  return_code = epd_draw_string(base_col, base_row+=Font16.Height+4, &Font16, phrase);
+  // int base_col = 0;
+  // int base_row = 2;
+  // char *phrase = "Hello world";
+  // return_code = epd_draw_string(base_col, base_row, &Font8, phrase);
+  // return_code = epd_draw_string(base_col, base_row+=Font12.Height+4, &Font12, phrase);
+  // return_code = epd_draw_string(base_col, base_row+=Font16.Height+4, &Font16, phrase);
+
+
+  // draw basic layout
+  int row = 0;
+  char * title = "AIR QUALITY";
+  int length = strlen(title);
+  sFONT curr_font = Font12;
+  int col = ((122 -(length * curr_font.Width)))/2;
+  epd_draw_string(col, row, &curr_font, title);
+  // advance row
+  row += curr_font.Height*2;
+  // draw line across screen
+  // draw line
+  for (int i = 0; i < 122; i++)
+  {
+    epd_draw_pixel(i, row,0);
+  }
+  row += curr_font.Height;
+
+  // Draw PM2.5, then empty reading, and units
+  curr_font = Font16;
+  char * pm25 = "PM2.5";
+  length = strlen(pm25);
+  col = ((122 -(length * curr_font.Width)))/2;
+  epd_draw_string(col, row, &curr_font, pm25);
+  row += curr_font.Height;
+
+  char * init_reading = "999.0";
+  curr_font = Font24;
+  length = strlen(init_reading);
+  col = ((122 -(length * curr_font.Width)))/2;
+  epd_draw_string(col, row, &curr_font, init_reading);
+  row += curr_font.Height;
+
+  // Draw unit, then empty reading, and units
+  curr_font = Font12;
+  char * unit = "ug/m3";
+  length = strlen(unit);
+  col = ((122 -(length * curr_font.Width)))/2;
+  epd_draw_string(col, row, &curr_font, unit);
+  row += curr_font.Height;
+
+  // draw line across screen
+  // draw line
+  for (int i = 0; i < 122; i++)
+  {
+    epd_draw_pixel(i, row,0);
+  }
+  row += curr_font.Height;
+
+  // show PM10 values
+  curr_font = Font16;
+  char * pm10 = "PM10";
+  length = strlen(pm10);
+  col = 2;
+  epd_draw_string(col, row, &curr_font, pm10);
+  char * pm10_value = "1000";
+  length = strlen(pm10);
+  col = 122 - (length*curr_font.Width);
+  epd_draw_string(col, row, &curr_font, pm10_value);
+  row += curr_font.Height*2;
+
+  // draw line
+  for (int i = 0; i < 122; i++)
+  {
+    epd_draw_pixel(i, row,0);
+  }
+  row += curr_font.Height;
 
 
 
