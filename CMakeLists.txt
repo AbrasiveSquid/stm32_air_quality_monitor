@@ -48,6 +48,11 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/sps30.c
     Core/Src/air_quality.c
     Core/Src/epd.c
+    Core/Src/font8.c
+    Core/Src/font12.c
+    Core/Src/font16.c
+    Core/Src/font20.c
+    Core/Src/font24.c
 )
 
 # Add include paths

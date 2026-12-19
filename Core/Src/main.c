@@ -21,6 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "fonts.h"
 #include "sps30.h"
 #include "air_quality.h"
 #include "epd.h"
@@ -112,33 +113,41 @@ int main(void)
   }
   epd_clear_screen();
 
-  int x= 40;
-  int y = 100;
-  // draw top
-  for (uint8_t i = 0; i < 20; ++i)
-  {
-    epd_draw_pixel(x+i+10, y+5, 0);
-  }
+  // int x= 40;
+  // int y = 100;
+  // // draw top
+  // for (uint8_t i = 0; i < 20; ++i)
+  // {
+  //   epd_draw_pixel(x+i+10, y+5, 0);
+  // }
 
-  // draw bottom
-  for (uint8_t i = 0; i < 20; ++i)
-  {
-    epd_draw_pixel(x+i+10, y+24, 0);
-  }
+  // // draw bottom
+  // for (uint8_t i = 0; i < 20; ++i)
+  // {
+  //   epd_draw_pixel(x+i+10, y+24, 0);
+  // }
 
-  // draw right
-  for (uint8_t i = 0; i < 20; ++i)
-  {
-    epd_draw_pixel(x+29, y+i+5, 0);
-  }
+  // // draw right
+  // for (uint8_t i = 0; i < 20; ++i)
+  // {
+  //   epd_draw_pixel(x+29, y+i+5, 0);
+  // }
 
 
-  // draw left
-  for (uint8_t i = 0; i < 20; ++i)
-  {
-    epd_draw_pixel(x+10, y+i+5, 0);
-  }
+  // // draw left
+  // for (uint8_t i = 0; i < 20; ++i)
+  // {
+  //   epd_draw_pixel(x+10, y+i+5, 0);
+  // }
 
+
+  int base_col = 50;
+  // write 'A'
+  epd_draw_char(50, base_col, &Font8, 'A');
+  epd_draw_char(50, base_col+=25, &Font12, 'A');
+  epd_draw_char(50, base_col+=25, &Font16, 'A');
+  epd_draw_char(50, base_col+=25, &Font20, 'A');
+  epd_draw_char(50, base_col+=25, &Font24, 'A');
 
 
 

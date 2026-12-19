@@ -1,4 +1,5 @@
 #include "epd.h"
+#include "stm32f4xx_hal_def.h"
 #include <stdint.h>
 
 // frame buffer used to draw to epaper display
@@ -406,29 +407,50 @@ HAL_StatusTypeDef epd_draw_pixel(uint8_t x_coord, uint8_t y_coord, uint8_t colou
     return HAL_OK;
 }
 
-HAL_StatusTypeDef epd_draw_char(uint8_t x_coord, uint8_t y_coord, const sFONT * font, 
-    const uint16_t char_offset)
+HAL_StatusTypeDef epd_draw_char(const uint8_t x_coord, const uint8_t y_coord, const sFONT * font, 
+    char character)
 {
     // calculate how many bytes char uses, use ceiling division (Width+7)/8*Height
-    int bytes_per_char = ((font->Width+7)/8)*font->Height;
+    const int BYTE_PER_ROW = (font->Width+7)/ 8; // is bytes per row
+    const int BYTES_PER_CHAR = BYTE_PER_ROW *font->Height; // is total bytes per the char
 
-
-    if (char_offset % bytes_per_char != 0)
+    const int ASCII_OFFSET = 32; // space is first, no non-printable chars
+    if (character < 32)
     {
         return HAL_ERROR;
-    }
+    } 
+    const int char_offset = ((int) character - ASCII_OFFSET) * BYTES_PER_CHAR;
 
     int col = 0;
     int row = 0;
-    const int TOTAL_PIXELS = font->Height * font->Width;
-    int byte_index = 0; 
+    uint32_t bit_index = 0;
+    uint8_t bit_mask = 0x80; // initial bit mask to get the MSB of one byte 
+    int byte_offset = 0;
 
-    // need to bit mask it
-    while (col * row < TOTAL_PIXELS)
+    // need to increment by bytes_per_row as bit_index will traverse multiple bytes if width > 7
+    for (int i = 0; i < BYTES_PER_CHAR; i+=BYTE_PER_ROW)
     {
-        epd_draw_pixel(x_coord+col, y_coord+row, font->table[char_offset+row*col])
+        bit_index = 0;
+        while (bit_index < font->Width)
+        {
+            // if bit_index > 7, then I need to access next byte in row
+            if (bit_index % 8 == 0) 
+            {
+                byte_offset = i + (bit_index / 8);
+            }
+            // get colour by current bit_index position, and i is the byte offset for the char_offset
+            // x_coord is offset by row position
+            // y_coord offset by col position
+            epd_draw_pixel(x_coord + col++, y_coord + row, 
+                !((bit_mask >> (bit_index++ % 8)) & font->table[char_offset+byte_offset]));
+        }
+        // when at the width, need to reset col position to 1 and increment row
+        col = 0;
+        row++;
+        
     }
 
+    return HAL_OK;
 }
 
 

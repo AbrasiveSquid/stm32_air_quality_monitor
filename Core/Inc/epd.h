@@ -230,8 +230,8 @@ HAL_StatusTypeDef epd_draw_pixel(uint8_t x_coord, uint8_t y_coord, uint8_t colou
                                 .Width, the number of pixels horizontally
                                 .Table[], contains characters in array of Width col and Height rows
         
-        char_offset: uint16_t
-            entered into sFont.table[] to find the start of the offset for the character
+        character: char
+            enter in an ASCII character and will be automatically converted to correct table
 
     Returns:
         HAL_OK if command sent successfully
@@ -239,8 +239,8 @@ HAL_StatusTypeDef epd_draw_pixel(uint8_t x_coord, uint8_t y_coord, uint8_t colou
         HAL_BUSY if display is busy
         HAL_ERROR for all other errors
 */
-HAL_StatusTypeDef epd_draw_char(uint8_t x_coord, uint8_t y_coord, const sFONT * font, 
-    uint16_t char_offset);
+HAL_StatusTypeDef epd_draw_char(const uint8_t x_coord, const uint8_t y_coord, const sFONT * font, 
+    char character);
 
 /*
     Verifies if a width and a height are within the bounds of the epaper display
