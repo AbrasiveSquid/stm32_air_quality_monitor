@@ -10,12 +10,12 @@ An embedded air quality monitor built using an **STM32 NUCLEO-F446RE** developme
 
 ## Hardware
 
-| Component | Role | Interface | Status |
+| Component | Purpose | Interface | Status |
 | --- | --- | --- | --- |
 | STM32 NUCLEO-F446RE | Microcontroller development board | — | Firmware builds and runs |
 | Sensirion SPS30 | PM1.0, PM2.5, PM4, and PM10 measurements | UART | Working |
 | Sensirion SCD41 | CO₂ measurements | I²C | Planned |
-| Waveshare 2.13-inch e-Paper HAT V4 (black/white) | Local display | SPI | Working |
+| Waveshare 2.13-inch e-Paper HAT V4 (black/white) | Display | SPI | Working |
 
 ## Software and tools
 
@@ -88,7 +88,7 @@ The project is currently built and debugged using a CMake-based STM32 toolchain.
 
 ## Development notes
 
-See [the development log](docs/development-log.md) for ongoing hardware bring-up, debugging observations, and design decisions.
+See [the development log](docs/development-log.md) for ongoing progress, debugging observations, and design decisions.
 
 ## Reference
 
