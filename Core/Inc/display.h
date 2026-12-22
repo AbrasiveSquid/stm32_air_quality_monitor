@@ -1,6 +1,7 @@
 #include "epd.h"
-#include "font.h"
+#include "fonts.h"
 #include <string.h>
+#include <stdio.h>
 #include "stm32f4xx_hal_def.h"
 
 /*
@@ -24,7 +25,7 @@ HAL_StatusTypeDef display_draw_layout(const float pm25, const float pm10);
 
 
 /*
-    Draws a centered string to the dispaly at the inputted row
+    Draws a centered string to the dispaly at the inputed row
     
     Parameters:
         str: char *
@@ -43,7 +44,51 @@ HAL_StatusTypeDef display_draw_layout(const float pm25, const float pm10);
     Postcondition:
         Updates the frame_buffer in epd.c with the string centered in row
 */
-HAL_StatusTypeDef display_draw_centred_string(const char *str, int row, sFont font);
+HAL_StatusTypeDef display_draw_centred_string(const char *str, int row, sFONT *font);
+
+/*
+    Draws a left justified string to the dispaly at the inputed row
+    
+    Parameters:
+        str: char *
+            The string to be drawn to the display
+            
+        row: int
+            The row to begin drawing the string
+            
+        font: sFont
+            The size of font to use for drawing
+
+    Returns:
+        HAL_OK: For success
+        HAL_ERROR: For all errors
+
+    Postcondition:
+        Updates the frame_buffer in epd.c with the string left justified in row
+*/
+HAL_StatusTypeDef display_draw_left_string(const char *str, int row, sFONT *font);
+
+/*
+    Draws a right justified string to the dispaly at the inputed row
+    
+    Parameters:
+        str: char *
+            The string to be drawn to the display
+            
+        row: int
+            The row to begin drawing the string
+            
+        font: sFont
+            The size of font to use for drawing
+
+    Returns:
+        HAL_OK: For success
+        HAL_ERROR: For all errors
+
+    Postcondition:
+        Updates the frame_buffer in epd.c with the string right justified in row
+*/
+HAL_StatusTypeDef display_draw_right_string(const char *str, int row, sFONT *font);
 
 /*
     Draw a dividing line to the display to separate sections on the display
@@ -60,3 +105,31 @@ HAL_StatusTypeDef display_draw_centred_string(const char *str, int row, sFont fo
         Draws a single pixel line horizontally across row
 */
 HAL_StatusTypeDef display_draw_divider_line(int row);
+
+
+/*
+    Takes a float and converts it to a null-terminated string inside str array.
+    If number is greater than 999 then str is equal to 999+, otherwise it will be a max of 3
+    significant digits.
+    
+    Parameters:
+        num: float
+            The float to be converted into a string
+            
+        str: char[]
+            An array of characters must be of length 5 or greater
+            
+        size: int
+            The size of the str[], must be 5 or greater.
+            
+    Returns:
+        HAL_OK: For success
+        HAL_ERROR: For all errors
+        
+    Postcondition:
+        The float in num is converted to a string, and placed in str with a null terminator after
+        the final character.
+        The string is always 3 significant digits, if it is greater than 999, then 999+ is placed
+        in str[]
+*/
+HAL_StatusTypeDef format_float_for_display(float num, char str[], int size);
